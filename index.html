@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="theme-color" content="#f6f5f1" id="meta-theme-color">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="공통영어2">
+  <title>공통영어2 서술형 대비 — 본문 문장 영작</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Landing Screen: Initial Setup + Passage Selection -->
+  <section id="landing-screen" class="landing-wrap">
+    <header class="landing-top">
+      <div class="doc-title-group">
+        <h1 class="landing-title">공통영어2 서술형 대비</h1>
+        <span class="site-subtitle">프린트 본문 · 문맥 빈칸 영작</span>
+      </div>
+      <button type="button" id="landing-theme-toggle" class="quiet-btn" aria-label="화면 테마 전환">어두운 화면</button>
+    </header>
+
+    <!-- Initial Mode & Difficulty Configuration -->
+    <section class="setup-panel" aria-label="출제 방식 설정">
+      <div class="setup-row">
+        <div class="setup-group">
+          <span class="setup-label" id="lbl-landing-scope">출제 문장 범위</span>
+          <div class="segmented" role="group" aria-labelledby="lbl-landing-scope" data-role="scope-switch">
+            <button type="button" class="seg-btn is-active" data-scope="all">전체 문장</button>
+            <button type="button" class="seg-btn" data-scope="key">필기·핵심 구문만</button>
+          </div>
+        </div>
+
+        <div class="setup-group">
+          <span class="setup-label" id="lbl-landing-stage">힌트 난이도</span>
+          <div class="segmented" role="group" aria-labelledby="lbl-landing-stage" data-role="stage-switch">
+            <button type="button" class="seg-btn is-active" data-stage="1">1단계 · 단어 배열</button>
+            <button type="button" class="seg-btn" data-stage="2">2단계 · 핵심 단어</button>
+            <button type="button" class="seg-btn" data-stage="3">3단계 · 무힌트</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="setup-desc" id="setup-desc-text">
+        본문을 선택하면 무작위 문맥 구간이 제시되고, 그 사이 한 문장을 조건에 맞춰 영작합니다.
+      </p>
+    </section>
+
+    <div class="quick-actions" id="landing-quick-actions">
+      <button type="button" id="btn-start-all-random" class="action-btn">전체 지문 섞어서 출제</button>
+      <button type="button" id="btn-start-wrong" class="action-btn" hidden>오답 문장 다시 풀기 (<span id="wrong-count-badge">0</span>)</button>
+      <button type="button" id="btn-reset-progress" class="quiet-link-btn" title="저장된 완료 기록 초기화">진도 초기화</button>
+    </div>
+
+    <div class="passage-section">
+      <div class="section-head">
+        <h2 class="section-label">주요 독해 본문</h2>
+        <span class="section-count" id="main-scope-summary"></span>
+      </div>
+      <div class="passage-grid" id="main-passage-grid"></div>
+    </div>
+
+    <div class="passage-section passage-section-sub">
+      <div class="section-head">
+        <h2 class="section-label">부가 지문 · 듣기 스크립트</h2>
+        <span class="section-count" id="sub-scope-summary"></span>
+      </div>
+      <div class="passage-grid passage-grid-sub" id="sub-passage-grid"></div>
+    </div>
+
+    <footer class="landing-foot">
+      <span>숫자 <code>1</code>–<code>7</code> 주요 본문</span>
+      <span class="sep">·</span>
+      <span><code>8</code>–<code>9</code> 부가 지문</span>
+      <span class="sep">·</span>
+      <span>본문 원문 그대로 수록</span>
+    </footer>
+  </section>
+
+  <!-- Study Workspace Screen -->
+  <div id="workspace-screen" hidden>
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="title-row">
+          <div class="doc-title-group">
+            <button type="button" id="btn-back-landing" class="back-btn">← 본문 목록</button>
+            <div class="workspace-heading">
+              <h1 class="site-title" id="workspace-title">Rescuing Cultural Treasures</h1>
+              <span class="site-subtitle" id="workspace-subtitle">교과서 Lesson 3</span>
+            </div>
+          </div>
+
+          <div class="header-meta">
+            <div class="segmented" id="view-mode-switch" role="group" aria-label="학습 화면 전환">
+              <button type="button" class="seg-btn is-active" data-view-mode="drill">빈칸 영작</button>
+              <button type="button" class="seg-btn" data-view-mode="read">전문·필기 보기</button>
+            </div>
+            <button type="button" id="theme-toggle" class="quiet-btn" aria-label="화면 테마 전환">어두운 화면</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="toolbar-bar" id="drill-toolbar">
+      <div class="toolbar-inner">
+        <div class="toolbar-left">
+          <div class="segmented" role="group" aria-label="출제 문장 범위" data-role="scope-switch">
+            <button type="button" class="seg-btn" data-scope="all">전체 문장</button>
+            <button type="button" class="seg-btn" data-scope="key">필기·핵심만</button>
+          </div>
+
+          <div class="segmented" role="group" aria-label="힌트 난이도" data-role="stage-switch">
+            <button type="button" class="seg-btn" data-stage="1">1단계 배열</button>
+            <button type="button" class="seg-btn" data-stage="2">2단계 키워드</button>
+            <button type="button" class="seg-btn" data-stage="3">3단계 무힌트</button>
+          </div>
+        </div>
+
+        <div class="toolbar-right">
+          <span class="deck-status" id="deck-status" aria-live="polite"></span>
+          <button type="button" id="btn-prev-item" class="action-btn" title="이전 문장">이전</button>
+          <button type="button" id="btn-reroll-item" class="action-btn" title="다른 문맥 구간 무작위 출제 (Option+R)">다른 구간</button>
+        </div>
+      </div>
+    </div>
+
+    <main class="page-main">
+      <!-- Drill Mode -->
+      <section id="drill-view" class="sheet">
+        <div class="problem-head">
+          <div class="problem-meta">
+            <span class="problem-source" id="problem-source-label"></span>
+            <span class="key-badge" id="problem-key-badge" hidden>필기 핵심 구문</span>
+          </div>
+          <div class="problem-tools">
+            <button type="button" id="btn-toggle-wide-context" class="text-tool-btn" aria-pressed="false">문맥 넓게</button>
+          </div>
+        </div>
+
+        <p class="exam-prompt">다음 글의 흐름상 빈칸에 들어갈 알맞은 문장을 쓰시오.</p>
+
+        <!-- Excerpt Box -->
+        <article class="excerpt-box" id="excerpt-box" lang="en" aria-label="본문 발췌 지문"></article>
+
+        <!-- Condition / Hint Box (adapts to Stage 1 / 2 / 3) -->
+        <section class="condition-box" id="condition-box" aria-label="작성 조건 및 힌트"></section>
+
+        <!-- Answer Form -->
+        <form id="answer-form" class="answer-form" autocomplete="off" novalidate>
+          <div class="input-head">
+            <label for="answer-input" class="input-label">답안 작성</label>
+            <div class="micro-hints" id="micro-hints">
+              <button type="button" id="btn-hint-ko" class="text-tool-btn" aria-pressed="false">해석 보기</button>
+              <button type="button" id="btn-hint-first" class="text-tool-btn" aria-pressed="false">첫 어절</button>
+              <button type="button" id="btn-clear-answer" class="text-tool-btn">지우기</button>
+            </div>
+          </div>
+
+          <div class="helper-reveal" id="helper-reveal" hidden></div>
+
+          <div class="textarea-wrap" id="textarea-wrap" data-replicated-value="">
+            <textarea
+              id="answer-input"
+              lang="en"
+              rows="2"
+              spellcheck="false"
+              autocorrect="off"
+              autocapitalize="off"
+              placeholder="빈칸에 들어갈 영어 문장을 입력하세요."
+            ></textarea>
+          </div>
+
+          <div class="submit-row">
+            <div class="shortcut-inline">
+              <span><code>Enter</code> 채점 · 다음</span>
+              <span class="sep">·</span>
+              <span><code>Option + /</code> 정답 확인</span>
+            </div>
+
+            <div class="submit-actions" id="submit-actions">
+              <button type="button" id="btn-reveal-answer" class="action-btn">정답 확인</button>
+              <button type="submit" id="btn-submit-answer" class="action-btn action-btn-primary">채점하기</button>
+            </div>
+
+            <div class="submit-actions" id="post-grade-actions" hidden>
+              <button type="button" id="btn-retry-same" class="action-btn" title="정답을 가리고 이 문장을 바로 다시 써봅니다 (Option+Backspace)">가리고 다시 쓰기</button>
+              <button type="button" id="btn-next-problem" class="action-btn action-btn-primary">다음 문장 →</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Grading & Diff Feedback -->
+        <section id="feedback-box" class="feedback-box" aria-live="polite" hidden></section>
+      </section>
+
+      <!-- Full Passage Reading Mode -->
+      <section id="read-view" class="sheet" hidden>
+        <div class="read-toolbar">
+          <p class="read-guide">문장을 클릭하면 해당 문장을 빈칸으로 두고 바로 연습할 수 있습니다. 밑줄 친 문장은 프린트 필기 및 주요 구문입니다.</p>
+          <div class="read-toggles">
+            <button type="button" id="btn-read-ko" class="action-btn" aria-pressed="false">해석·필기 펼치기</button>
+          </div>
+        </div>
+        <div id="read-content" class="read-content"></div>
+      </section>
+
+      <footer class="sheet-footer">
+        <span><code>Enter</code> 채점 후 다음 문장</span>
+        <span class="sep">·</span>
+        <span><code>Option + Backspace</code> 가리고 다시 쓰기</span>
+        <span class="sep">·</span>
+        <span><code>Option + /</code> 정답 확인</span>
+        <span class="sep">·</span>
+        <span><code>Option + R</code> 다른 구간 출제</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="./data-core.js"></script>
+  <script src="./data-matcha.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
